@@ -1,0 +1,44 @@
+# IDE
+.idea/
+.vscode/
+
+# Python
+venv/
+**/venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+
+# Hugging Face / AI Cache
+hf_cache/
+.cache/
+
+# Audio / Temp Files
+uploads/
+*.wav
+*.mp3
+temp_*
+
+# Database
+*.db
+*.sqlite3
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+
+# Node.js / Next.js
+node_modules/
+.next/
+out/
+
+# Logs
+*.log
+
+# OS Files
+.DS_Store
+Thumbs.db

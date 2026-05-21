@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id            String       @id @default(uuid())
+  name          String
+  email         String       @unique
+  password      String
+  whatsapp      String       @unique
+  avatar        String?
+  fcmToken      String?
+  createdAt     DateTime     @default(now())
+  memberships   Membership[]
+  ownedProjects Project[]    @relation("ProjectOwner")
+}
+
+model Project {
+  id                String             @id @default(uuid())
+  name              String
+  emoji             String             @default("rocket")
+  colorValue        String             @default("4284559063")
+  ownerId           String
+  owner             User               @relation("ProjectOwner", fields: [ownerId], references: [id])
+  createdAt         DateTime           @default(now())
+  members           Membership[]
+  meetings          Meeting[]
+  inviteCodes       InviteCode[]
+  scheduledMeetings ScheduledMeeting[]
+  tasks             Task[]
+}
+
+model Membership {
+  id        String   @id @default(uuid())
+  userId    String
+  projectId String
+  role      String   @default("MEMBER")
+  whatsapp  String?
+  joinedAt  DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, projectId])
+}
+
+model Meeting {
+  id              String   @id @default(uuid())
+  title           String
+  projectId       String
+  recordedBy      String
+  audioUrl        String?
+  transcription   String?
+  summary         String?
+  durationMinutes Int      @default(0)
+  createdAt       DateTime @default(now())
+  project         Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tasks           Task[]
+}
+
+model InviteCode {
+  id        String   @id @default(uuid())
+  code      String   @unique
+  projectId String
+  createdBy String
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model ScheduledMeeting {
+  id          String   @id @default(uuid())
+  title       String
+  projectId   String
+  scheduledAt DateTime
+  meetLink    String
+  createdBy   String
+  createdAt   DateTime @default(now())
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model Task {
+  id           String   @id @default(uuid())
+  meetingId    String   //REQUIRED
+  projectId    String   //REQUIRED
+  title        String
+  description  String?
+  assigneeName String   //REQUIRED
+  assigneeEmail String?
+  assigneeWhatsapp String?
+  dueDate      String?
+  status       String   @default("pending")
+  createdAt    DateTime @default(now())
+  meeting      Meeting  @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  project      Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
